@@ -1,0 +1,7 @@
+hooks:
+  PostToolUse:
+    - name: gofmt-after-edit
+      matcher:
+        tools: ["fs.write", "fs.edit"]
+        paths: ["**/*.go"]
+      run: "gofmt -w {{changed_files}}"

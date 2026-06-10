@@ -1,0 +1,90 @@
+version: 1
+project: marcus-code
+
+provider:
+  default: anthropic-go
+  fallback: ollama
+
+providers:
+  anthropic-go:
+    type: anthropic
+    model: claude-sonnet-latest
+    api_key_env: ANTHROPIC_API_KEY
+
+  claude-agent-sdk-bridge:
+    type: claude_agent_sdk_bridge
+    runtime: typescript
+    command: node
+    args: ["sidecars/claude-agent-sdk-ts/dist/index.js"]
+    model: claude-sonnet-latest
+
+  openai:
+    type: openai_compatible
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    model: gpt-5.5
+    mode: responses
+
+  openrouter:
+    type: openai_compatible
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    model: openai/gpt-5.4-mini
+    mode: chat_completions
+
+  company-gateway:
+    type: openai_compatible
+    base_url: https://ai-gateway.company.local/v1
+    api_key_env: COMPANY_AI_GATEWAY_KEY
+    model: qwen3:8b
+    mode: chat_completions
+
+  gemini:
+    type: gemini
+    api_key_env: GEMINI_API_KEY
+    model: gemini-2.5-flash
+
+  ollama:
+    type: ollama
+    base_url: http://localhost:11434
+    model: qwen3:8b
+    mode: chat
+
+  copilot-cli:
+    type: external_cli
+    command: copilot
+    mode: delegated_agent
+
+permissions:
+  default_write_policy: ask
+  default_shell_policy: ask
+  allow_read_paths:
+    - "**/*"
+  deny_read_paths:
+    - ".env"
+    - "**/*.pem"
+    - "**/id_rsa"
+  deny_commands:
+    - "rm -rf"
+    - "curl * | sh"
+    - "wget * | sh"
+    - "chmod -R 777"
+
+sandbox:
+  mode: soft
+  network: ask
+
+context:
+  max_files_per_turn: 12
+  max_file_bytes: 60000
+  compact_after_turns: 12
+
+tracing:
+  enabled: true
+  store: sqlite
+  export_otlp: false
+
+memory:
+  global_enabled: true
+  project_enabled: true
+  auto_write: ask

@@ -1,0 +1,5 @@
+[project]
+name = "marcus-claude-bridge"
+version = "0.1.0"
+description = "Placeholder Claude Agent SDK bridge for Marcus Code"
+requires-python = ">=3.11"
